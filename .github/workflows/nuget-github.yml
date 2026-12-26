@@ -13,8 +13,8 @@ jobs:
       contents: read
       packages: write
     env:
-      # OTAPI.Upcoming is restored from GitHub Packages, which requires authentication
-      NuGetPackageSourceCredentials_towa48: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+      # The suffix after "NuGetPackageSourceCredentials_" must match the source key in nuget.config
+      NuGetPackageSourceCredentials_OtapiUpcoming: Username=${{ github.actor }};Password=${{ secrets.OTAPI_TOKEN }}
 
     steps:
     - uses: actions/checkout@v4
