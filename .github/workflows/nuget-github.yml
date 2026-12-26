@@ -1,0 +1,34 @@
+name: Deploy NuGet GitHub(OTAPI3)
+
+on:
+  push:
+    branches: [ terraria-1.4.6 ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # OTAPI.Upcoming is restored from GitHub Packages, which requires authentication
+      NuGetPackageSourceCredentials_towa48: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 9.0.x
+    - name: Restore dependencies
+      run: dotnet restore
+    - name: Build
+      run: dotnet build TSAPI.sln --configuration Release --no-restore --version-suffix arm64.${{ github.run_number }}
+    - name: Test
+      run: dotnet test --no-build --verbosity normal --configuration Release --filter "FullyQualifiedName!~TerrariaServerAPI.Tests.Benchmarks"
+
+    # Publish
+    - name: Push TSAPI
+      run: dotnet nuget push TerrariaServerAPI/bin/Release/*.nupkg -k ${{ secrets.GITHUB_TOKEN }} -s https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json --skip-duplicate
